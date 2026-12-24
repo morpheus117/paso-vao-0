@@ -1,0 +1,39 @@
+import binary from "@sparticuz/chromium";
+import { chromium } from "playwright-core";
+import AxeBuilder from "@axe-core/playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || (await binary.executablePath()),
+  args: ["--no-sandbox"],
+});
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+  });
+  const p = await ctx.newPage();
+  await p.goto("http://127.0.0.1:8163/");
+  await p.getByText(/Falta una fuente/).waitFor({ timeout: 5000 });
+  await p.locator("select").first().selectOption("C58-IN");
+  await p.getByRole("button", { name: /Actualizar/ }).click();
+  await p.getByText(/Fuente y cobertura/).click();
+  await p.getByText(/SCT ·/).waitFor({ timeout: 3000 });
+  await p.getByText(/Laboratorio/).click();
+  for (const status of ["SOLO", "TWO", "REVERSE", "CLOSED", "UNKNOWN"]) {
+    await p.locator("select").last().selectOption(status);
+    await p.getByText(/DEMO ·/).waitFor();
+    assert.match(await p.locator("h2").innerText(), /Sin verificar/);
+  }
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
+  const audit = await new AxeBuilder({ page: p }).analyze();
+  console.log(
+    audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target.join())]),
+  );
+  await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await ctx.setOffline(true);
+  await p.reload();
+  await p.getByText(/Sin verificar/).waitFor({ timeout: 5000 });
+  assert.equal(audit.violations.length, 0);
+  console.log("OK móvil, demo, axe y recarga offline");
+} finally {
+  await browser.close();
+}

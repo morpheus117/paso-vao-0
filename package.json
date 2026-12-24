@@ -1,0 +1,30 @@
+{
+  "name": "paso-vao-0",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node browser.mjs",
+    "build": "vite build",
+    "pages": "vite build --mode pages --base /paso-vao-0/ --outDir docs && touch docs/.nojekyll"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "autoprefixer": "^10.7.1",
+    "playwright-core": "^1.66.1",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^3.4.19",
+    "vite": "^6.4.6"
+  },
+  "private": "true",
+  "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1"
+  }
+}

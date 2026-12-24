@@ -1,0 +1,20 @@
+{
+  "demo": true,
+  "transport": "MockTransport",
+  "response": {
+    "corridor": "A6-IN",
+    "access": null,
+    "source": "DGT",
+    "status": "UNKNOWN",
+    "reason": "Falta una fuente validada o el inventario del acceso.",
+    "ageSeconds": null,
+    "fresh": false,
+    "evidence": {
+      "panels": [],
+      "incidents": [],
+      "complete": false,
+      "error": "Diagnóstico global sin validar · STATUS 2 candidatos, 1 con texto",
+      "updated": "2026-12-24T11:23:35.129729Z"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "corridor": "TEST",
+  "access": "D",
+  "source": "DEMO",
+  "status": "SOLO",
+  "reason": "Todos los paneles indican 0 con un ocupante.",
+  "ageSeconds": 0.000127,
+  "fresh": true,
+  "evidence": {
+    "panels": [
+      {
+        "id": "X",
+        "corridor": "TEST",
+        "access": "D",
+        "observed": "2026-12-24T11:23:34.028768Z",
+        "text": "PERMITIDO 0 EMISIONES CON 1 OCUPANTE",
+        "pk": null,
+        "operational": true,
+        "pictograms": []
+      },
+      {
+        "id": "Y",
+        "corridor": "TEST",
+        "access": "D",
+        "observed": "2026-12-24T11:23:34.028865Z",
+        "text": "PERMITIDO 0 EMISIONES CON 1 OCUPANTE",
+        "pk": null,
+        "operational": true,
+        "pictograms": []
+      }
+    ],
+    "incidents": [],
+    "complete": true,
+    "error": null,
+    "updated": "2026-12-24T11:23:34.028878Z"
+  }
+}

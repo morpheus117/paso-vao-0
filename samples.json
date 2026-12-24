@@ -1,0 +1,187 @@
+{
+  "SOLO": {
+    "corridor": "TEST",
+    "access": "D",
+    "source": "DEMO",
+    "status": "SOLO",
+    "reason": "Todos los paneles indican 0 con un ocupante.",
+    "ageSeconds": 0.000139,
+    "fresh": true,
+    "evidence": {
+      "panels": [
+        {
+          "id": "X",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.507772Z",
+          "text": "PERMITIDO 0 EMISIONES CON 1 OCUPANTE",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        },
+        {
+          "id": "Y",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.507881Z",
+          "text": "PERMITIDO 0 EMISIONES CON 1 OCUPANTE",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        }
+      ],
+      "incidents": [],
+      "complete": true,
+      "error": null,
+      "updated": "2026-12-24T11:18:44.507894Z"
+    }
+  },
+  "TWO": {
+    "corridor": "TEST",
+    "access": "D",
+    "source": "DEMO",
+    "status": "TWO",
+    "reason": "Ocupación mínima expresa.",
+    "ageSeconds": 3.5e-05,
+    "fresh": true,
+    "evidence": {
+      "panels": [
+        {
+          "id": "X",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.508697Z",
+          "text": "SOLO VAO 2+ OCUPANTES",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        },
+        {
+          "id": "Y",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.508713Z",
+          "text": "SOLO VAO 2+ OCUPANTES",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        }
+      ],
+      "incidents": [],
+      "complete": true,
+      "error": null,
+      "updated": "2026-12-24T11:18:44.508719Z"
+    }
+  },
+  "CLOSED": {
+    "corridor": "TEST",
+    "access": "D",
+    "source": "DEMO",
+    "status": "CLOSED",
+    "reason": "Cierre indicado en el acceso.",
+    "ageSeconds": 2.8e-05,
+    "fresh": true,
+    "evidence": {
+      "panels": [
+        {
+          "id": "X",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509101Z",
+          "text": "ACCESO CERRADO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        },
+        {
+          "id": "Y",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509115Z",
+          "text": "ACCESO CERRADO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        }
+      ],
+      "incidents": [],
+      "complete": true,
+      "error": null,
+      "updated": "2026-12-24T11:18:44.509121Z"
+    }
+  },
+  "REVERSE": {
+    "corridor": "TEST",
+    "access": "D",
+    "source": "DEMO",
+    "status": "REVERSE",
+    "reason": "Dirección incompatible.",
+    "ageSeconds": 1.5e-05,
+    "fresh": true,
+    "evidence": {
+      "panels": [
+        {
+          "id": "X",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509158Z",
+          "text": "SENTIDO CONTRARIO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        },
+        {
+          "id": "Y",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509163Z",
+          "text": "SENTIDO CONTRARIO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        }
+      ],
+      "incidents": [],
+      "complete": true,
+      "error": null,
+      "updated": "2026-12-24T11:18:44.509167Z"
+    }
+  },
+  "UNKNOWN": {
+    "corridor": "TEST",
+    "access": "D",
+    "source": "DEMO",
+    "status": "UNKNOWN",
+    "reason": "Mensajes insuficientes o contradictorios.",
+    "ageSeconds": 1.4e-05,
+    "fresh": true,
+    "evidence": {
+      "panels": [
+        {
+          "id": "X",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509195Z",
+          "text": "BUS-VAO ABIERTO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        },
+        {
+          "id": "Y",
+          "corridor": "TEST",
+          "access": "D",
+          "observed": "2026-12-24T11:18:44.509201Z",
+          "text": "BUS-VAO ABIERTO",
+          "pk": null,
+          "operational": true,
+          "pictograms": []
+        }
+      ],
+      "incidents": [],
+      "complete": true,
+      "error": null,
+      "updated": "2026-12-24T11:18:44.509205Z"
+    }
+  }
+}
