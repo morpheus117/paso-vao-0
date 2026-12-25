@@ -7,7 +7,7 @@
 !postcss.config.cjs
 !style.css
 !inventory.json
-!samples.json
+!examples.json
 !public/
 !public/**
 !requirements.txt
@@ -15,3 +15,4 @@
 !api.py
 !rules.py
 !nap.py
+!inventory.py

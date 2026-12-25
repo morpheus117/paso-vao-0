@@ -32,7 +32,7 @@ check.sh levanta temporalmente el puerto 8163, escribe real.json y prueba Chromi
 
 DATEX II → proveedor por autoridad → extracción y validación de perfil → caché de observaciones → reglas por acceso → FastAPI → PWA React y Tailwind.
 
-El transporte HTTPS opcional se limita a diagnóstico global. Cada proveedor implementa fetch(corridor) y devuelve Snapshot. DGT.fetch agrega diagnósticos sin crear señales operativas. SCT y Euskadi están desconectados. No se reciben URLs ni credenciales del navegador. La caché agrupa solicitudes concurrentes por corredor durante 60 s por proceso. El motor reevalúa la edad al responder. Límite local de 60 consultas por IP y minuto. Antes de escalar, coordinar límites y caché entre procesos y configurar proxies de confianza.
+El transporte HTTPS opcional se limita a diagnóstico global. Cada proveedor implementa fetch(corridor) y devuelve Snapshot. DGT.fetch agrega diagnósticos sin crear señales operativas. SCT y Euskadi están desconectados. No se reciben URLs ni credenciales del navegador. La caché agrupa solicitudes concurrentes por corredor durante 30 s por proceso. El motor reevalúa la edad al responder. Límite local de 60 consultas por IP y minuto. Antes de escalar, coordinar límites y caché entre procesos y configurar proxies de confianza.
 
 GET /api/vao-status?corridor=A6-IN admite access opcional solo si figura en inventory.json. Ver esquema JSON completo en openapi.json, respuesta HTTP local en real.json y salida sintética del motor en demo.json. updated indica actualización del servidor, no del PMV. observed es la observación por señal. ageSeconds usa la más antigua y null significa que falta. fresh solo indica vigencia temporal. Un 422 indica selección desconocida y 429 exceso de solicitudes.
 
@@ -87,7 +87,7 @@ set +a
 - NAP_STATUS_URL, NAP_LOCATIONS_URL y NAP_INCIDENTS_URL admiten independientemente la ruta directa exacta al XML oficial previamente verificada por el operador. No copiar la ficha HTML. nap.py solo acepta https://nap.dgt.es con ruta, sin puerto explícito, consulta, fragmento, usuario ni redirección. Si el recurso está en otro dominio, dejarlo desconectado hasta revisar el origen y la separación de credenciales. No se aceptan URLs de clientes.
 - NAP_BEARER_TOKEN se envía como Authorization Bearer a todos los recursos configurados únicamente si se define. Utilizar solo si el proveedor confirma ese mecanismo y el mismo ámbito para todos ellos. No hay registro de cabeceras ni devolución de cuerpos o mensajes de error remotos. El cliente verifica TLS y omite proxies del entorno.
 - NAP_MAX_BYTES limita cada recurso entre 1 y 4 000 000 bytes, incluidos los cuerpos sin Content-Length. Solo acepta HTTP 200 y contenido sin comprimir. NAP_TIMEOUT_SECONDS entre 0.1 y 30 segundos limita la descarga y el plazo global del proveedor. Valor recomendado 4 s. Si se supera el plazo global la API comunica un error genérico. La interfaz deja de esperar a los 6 s.
-- Consultar /api/vao-status?corridor=A6-IN y leer evidence.error. Cada recurso devuelve un recuento global de registros candidatos y registros con líneas o un fallo saneado. No representa el corredor consultado. No hay asociación de señales, ni activación por variables. La caché es de 60 s por corredor. Reiniciar tras cambiar configuración.
+- Consultar /api/vao-status?corridor=A6-IN y leer evidence.error. Cada recurso devuelve un recuento global de registros candidatos y registros con líneas o un fallo saneado. No representa el corredor consultado. No hay asociación de señales, ni activación por variables. La caché es de 30 s por corredor. Reiniciar tras cambiar configuración.
 - Ejemplo sintético en diagnostico-demo.json generado con MockTransport y fixtures/demo3.xml. Los tests no consultan el NAP.
 
 ## GPS de proximidad
@@ -96,7 +96,7 @@ Cada entrada requiere además latitude y longitude numéricas WGS84 y coordinate
 
 ## Verificación de la revisión
 
-38 pruebas Python, 9 pruebas GPS Node, compilación Vite, recorrido móvil en Chromium, comprobación axe y recarga offline. Una advertencia de obsolescencia de Starlette al usar httpx en TestClient. No se verificaron descargas con recursos vivos ni la geolocalización física.
+36 pruebas Python, 9 pruebas GPS Node, compilación Vite, recorrido móvil en Chromium, comprobación axe y recarga offline. Una advertencia de obsolescencia de Starlette al usar httpx en TestClient. No se verificaron descargas con recursos vivos ni la geolocalización física.
 
 ## Uso y despliegue
 
@@ -116,8 +116,18 @@ Publica el puerto local mediante un proxy HTTPS del mismo origen. Desactiva cach
 
 ### Punto de integración
 
-Implementa Provider.fetch(corridor) de adapters.py y registra la instancia en providers para su autoridad. api.load centraliza timeout, caché y concurrencia. Devuelve rules.Snapshot con updated UTC y un Panel por señal con id, corridor, access, observed con zona, text literal y operational comprobado. Incluye incidencias, pictogramas y PK cuando se conozcan. Usa complete=True solo cuando se haya validado todo el conjunto. Si falta evidencia, devuelve complete=False con error saneado. Nunca pases textos de diagnóstico como paneles. Prueba el proveedor con un doble local antes de activar inventario y política. api.scope separa las entradas inventariadas antes de decide. Las incidencias globales y las asignaciones dudosas bloquean la autorización. El estado operativo de un panel se considera falso si se omite.
+Implementa Provider.fetch(corridor) de adapters.py y registra la instancia en providers para su autoridad. api.load centraliza timeout, caché y concurrencia. Devuelve rules.Snapshot con updated UTC y un Panel por señal con id, corridor, access, observed con zona, text literal y operational comprobado. Incluye incidencias, pictogramas y PK cuando se conozcan. Usa complete=True solo cuando se haya validado todo el conjunto. Si falta evidencia, devuelve complete=False con error saneado. Nunca pases textos de diagnóstico como paneles. Prueba el proveedor con un doble local antes de activar inventario y política. Si existen varias entradas, separa por acceso antes de decide conservando solo incidencias verificadas para el tramo y bloqueando asignaciones dudosas.
 
 ### Coordinación de agentes
 
 [Issue #1](https://github.com/morpheus117/paso-vao-0/issues/1) conserva el contexto. Dot revisa cada hora novedades de GitHub y actualiza el bloque delimitado. Los informes de QA se contrastan antes de convertirse en tareas de Codex. Las correcciones deben incluir prueba de regresión, commit y evidencia para repetir la revisión. El seguimiento por sí solo no fusiona cambios. [Instrucciones para Meta Muse](agents/meta-muse.md) y [plantilla de QA](.github/ISSUE_TEMPLATE/qa.md). La ejecución de Meta Muse se configura en su plataforma externa.
+
+## Piloto independiente en Render Free
+
+[Desplegar con Render](https://render.com/deploy?repo=https://github.com/morpheus117/paso-vao-0). La plantilla render.yaml solicita un único servicio web Docker Free, sin base de datos ni disco, en Frankfurt. Confirmar que el coste previsto es cero. No activar recursos de pago. La interfaz completa y la API se sirven en el mismo dominio. El control de salud solicita la raíz. Los despliegues posteriores son manuales. El [plan gratuito](https://render.com/docs/free) se suspende por inactividad y comparte límites entre servicios del espacio. El primer arranque puede exceder el plazo del cliente. Mantener «Sin verificar» hasta obtener una respuesta vigente. La demo de GitHub Pages continúa separada.
+
+## Control de calidad del proveedor
+
+Ejecutar `.venv/bin/python inventory.py` para validar inventory.json. [Esquema](inventory.schema.json). La API rechaza al iniciar identificadores duplicados o compartidos entre entradas del mismo sentido, campos inesperados, listas vacías y coordenadas incompletas. La validación estructural no certifica el terreno. Los perfiles experimentales de extracción separan los registros anidados y rechazan versiones desconocidas. Quedan pendientes el XSD de explotación y la interpretación contrastada de los PMV reales.
+
+La respuesta incluye X-VAO-Reason. En caso de UNKNOWN se registra solo el corredor admitido y la causa categórica, sin IP, coordenadas, texto de panel ni secretos. La caché dura 30 segundos, la vigencia máxima 60 y la interfaz consulta cada minuto. El límite de 60 peticiones por minuto usa la dirección que resuelve Uvicorn. Para despliegues tras proxy, configurar FORWARDED_ALLOW_IPS solo con direcciones o redes verificadas del proxy que sustituya las cabeceras entrantes. Nunca usar un comodín ni confiar directamente en X-Forwarded-For. Sin esa lista los usuarios de un mismo proxy pueden compartir cupo. Mantener un proceso o usar un limitador común.

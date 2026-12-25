@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: paso-vao-0
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PORT
+        value: "8000"

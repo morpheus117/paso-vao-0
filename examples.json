@@ -1,0 +1,37 @@
+{
+  "SOLO": {
+    "reason": "Todos los paneles indican 0 con un ocupante.",
+    "lines": [
+      "X · PERMITIDO 0 EMISIONES CON 1 OCUPANTE",
+      "Y · PERMITIDO 0 EMISIONES CON 1 OCUPANTE"
+    ]
+  },
+  "TWO": {
+    "reason": "Ocupación mínima expresa.",
+    "lines": [
+      "X · SOLO VAO 2+ OCUPANTES",
+      "Y · SOLO VAO 2+ OCUPANTES"
+    ]
+  },
+  "CLOSED": {
+    "reason": "Cierre indicado en el acceso.",
+    "lines": [
+      "X · ACCESO CERRADO",
+      "Y · ACCESO CERRADO"
+    ]
+  },
+  "REVERSE": {
+    "reason": "Dirección incompatible.",
+    "lines": [
+      "X · SENTIDO CONTRARIO",
+      "Y · SENTIDO CONTRARIO"
+    ]
+  },
+  "UNKNOWN": {
+    "reason": "Mensajes insuficientes o contradictorios.",
+    "lines": [
+      "X · BUS-VAO ABIERTO",
+      "Y · BUS-VAO ABIERTO"
+    ]
+  }
+}

@@ -29,10 +29,19 @@ try {
   await p.getByRole("button", { name: /Actualizar/ }).click();
   await p.getByText(/Fuente y cobertura/).click();
   await p.getByText(/SCT ·/).waitFor({ timeout: 3000 });
-  await p.getByText(/Laboratorio/).click();
+  await p.getByText(/Laboratorio/).focus();
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Tab");
+  assert(
+    await p
+      .locator("select")
+      .last()
+      .evaluate((el) => el === document.activeElement),
+  );
   for (const status of ["SOLO", "TWO", "REVERSE", "CLOSED", "UNKNOWN"]) {
     await p.locator("select").last().selectOption(status);
     await p.getByText(/DEMO ·/).waitFor();
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
     assert.equal(
       await p.locator("h2").last().innerText(),
       {
@@ -57,7 +66,10 @@ try {
   assert.equal(await p.locator("h2").count(), 1);
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await ctx.setOffline(true);
-  await p.locator("section").getByText(/Consulta interrumpida/).waitFor({ timeout: 3000 });
+  await p
+    .locator("section")
+    .getByText(/Consulta interrumpida/)
+    .waitFor({ timeout: 3000 });
   await ctx.setOffline(false);
   await p.getByText(/Falta una fuente/).waitFor({ timeout: 5000 });
   await ctx.setOffline(true);

@@ -1,6 +1,7 @@
 import { nearby } from "./gps.mjs";
 import inventory from "./inventory.json";
-import samples from "./samples.json";
+import rawSamples from "./examples.json";
+const samples = rawSamples;
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -17,13 +18,13 @@ const states = {
   UNKNOWN: [
     "?",
     "Sin verificar",
-    "No hay confirmación de acceso.",
+    "No entres solo sin confirmación en los paneles.",
     "bg-slate-800 text-white border-slate-500",
   ],
   SOLO: [
     "✓",
     "Abierto para 0",
-    "Permitido con un ocupante.",
+    "Puedes entrar solo con etiqueta 0 si las señales lo confirman.",
     "bg-emerald-200 text-emerald-950 border-emerald-400",
   ],
   TWO: [
@@ -56,7 +57,7 @@ function Signal({ status }) {
         >
           {icon}
         </span>
-        <h2 className="font-bold text-3xl sm:text-4xl tracking-tight">
+        <h2 className="font-bold min-w-0 break-words text-2xl sm:text-4xl tracking-tight">
           {title}
         </h2>
       </div>
@@ -168,7 +169,7 @@ function App() {
           </select>
         </label>
       </section>
-      <section className="space-y-3" aria-live="polite">
+      <section className="space-y-3" aria-live="polite" aria-atomic="true">
         <p className="uppercase tracking-widest text-xs text-teal-200">
           Etiqueta 0 · 1 ocupante
         </p>
@@ -204,7 +205,14 @@ function App() {
       </details>
       <details>
         <summary>Fuente y cobertura</summary>
-        {data?.source} · {ev?.error || error}{" "}
+        <p>
+          {[
+            data?.source || (route.startsWith("C58") ? "SCT" : "DGT"),
+            ev?.error || error,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
         <p>Consulta del servidor · {ev?.updated || "—"}</p>Sin accesos
         verificados.{" "}
         <a
@@ -273,18 +281,16 @@ function App() {
         {demo && (
           <div
             className={
-              "p-4 border-2 border-dashed " +
+              "p-2 border-2 border-dashed " +
               ({ SOLO: "text-green-200", TWO: "text-amber-200" }[demo] ||
                 "text-white")
             }
           >
             DEMO · VÍA FICTICIA · NO USAR PARA CIRCULAR
-            <Signal status={samples[demo].status} />
+            <Signal status={demo} />
             <p>{samples[demo].reason}</p>
-            {samples[demo].evidence.panels.map((p) => (
-              <p key={p.id}>
-                {p.id} · {p.text}
-              </p>
+            {samples[demo].lines.map((line) => (
+              <p key={line}>{line}</p>
             ))}
           </div>
         )}
