@@ -1,0 +1,17 @@
+*
+!package*.json
+!index.html
+!main.jsx
+!useStatus.js
+!gps.mjs
+!postcss.config.cjs
+!style.css
+!inventory.json
+!samples.json
+!public/
+!public/**
+!requirements.txt
+!adapters.py
+!api.py
+!rules.py
+!nap.py

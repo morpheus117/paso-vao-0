@@ -97,3 +97,27 @@ Cada entrada requiere además latitude y longitude numéricas WGS84 y coordinate
 ## Verificación de la revisión
 
 36 pruebas Python, 9 pruebas GPS Node, compilación Vite, recorrido móvil en Chromium, comprobación axe y recarga offline. Una advertencia de obsolescencia de Starlette al usar httpx en TestClient. No se verificaron descargas con recursos vivos ni la geolocalización física.
+
+## Uso y despliegue
+
+El estado responde a la pregunta «¿puedo entrar solo con etiqueta 0?». Verde indica permiso individual expreso. Rojo indica cierre o sentido contrario. Ámbar requiere dos ocupantes o más. Gris significa que no hay confirmación. Usa la pantalla en parado.
+
+La aplicación completa consulta al abrir, cada 60 segundos en primer plano y al volver a la pestaña o recuperar conexión. useStatus.js cancela la petición anterior, descarta respuestas de otra selección y retira el resultado al vencer su observación. El navegador puede suspender temporizadores en segundo plano. La demo pública permanece aislada y solo muestra ejemplos en el laboratorio.
+
+Para desplegar la aplicación completa en un servidor con Docker, desde la raíz del proyecto:
+
+```sh
+docker build -t paso-vao .
+docker run --rm -p 127.0.0.1:8000:8000 paso-vao
+curl -fsS 'http://127.0.0.1:8000/api/vao-status?corridor=A6-IN'
+```
+
+Publica el puerto local mediante un proxy HTTPS del mismo origen. Desactiva caché para /api y evita registrar datos de usuarios. Para diagnóstico, añade --env-file .env antes del nombre de la imagen. No incluyas .env en el repositorio. Para actualizar Pages ejecuta npm run pages y confirma docs completo, incluidas las bajas de archivos antiguos, en main. El origen configurado es main /docs.
+
+### Punto de integración
+
+Implementa Provider.fetch(corridor) de adapters.py y registra la instancia en providers para su autoridad. api.load centraliza timeout, caché y concurrencia. Devuelve rules.Snapshot con updated UTC y un Panel por señal con id, corridor, access, observed con zona, text literal y operational comprobado. Incluye incidencias, pictogramas y PK cuando se conozcan. Usa complete=True solo cuando se haya validado todo el conjunto. Si falta evidencia, devuelve complete=False con error saneado. Nunca pases textos de diagnóstico como paneles. Prueba el proveedor con un doble local antes de activar inventario y política. Si existen varias entradas, separa por acceso antes de decide conservando solo incidencias verificadas para el tramo y bloqueando asignaciones dudosas.
+
+### Coordinación de agentes
+
+[Issue #1](https://github.com/morpheus117/paso-vao-0/issues/1) conserva el contexto. Dot revisa cada hora novedades de GitHub y actualiza el bloque delimitado. Los informes de QA se contrastan antes de convertirse en tareas de Codex. Las correcciones deben incluir prueba de regresión, commit y evidencia para repetir la revisión. El seguimiento por sí solo no fusiona cambios. [Instrucciones para Meta Muse](agents/meta-muse.md) y [plantilla de QA](.github/ISSUE_TEMPLATE/qa.md). La ejecución de Meta Muse se configura en su plataforma externa.
