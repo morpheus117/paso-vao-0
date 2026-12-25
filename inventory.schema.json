@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "Entry": {
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "enum": [
+            "A6-IN",
+            "A6-OUT",
+            "GR-UP",
+            "GR-DOWN",
+            "C58-IN",
+            "C58-OUT"
+          ],
+          "title": "Route",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9._:-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "panels": {
+          "items": {
+            "pattern": "^[A-Za-z0-9._:-]{1,96}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Panels",
+          "type": "array"
+        },
+        "revision": {
+          "pattern": "^[A-Za-z0-9._:-]{1,96}$",
+          "title": "Revision",
+          "type": "string"
+        },
+        "validated": {
+          "title": "Validated",
+          "type": "boolean"
+        },
+        "coordinatesVerified": {
+          "default": false,
+          "title": "Coordinatesverified",
+          "type": "boolean"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latitude"
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Longitude"
+        }
+      },
+      "required": [
+        "route",
+        "id",
+        "label",
+        "panels",
+        "revision",
+        "validated"
+      ],
+      "title": "Entry",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/Entry"
+  },
+  "type": "array"
+}

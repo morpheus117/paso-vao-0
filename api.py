@@ -4,12 +4,39 @@ from fastapi.staticfiles import StaticFiles
 from rules import Snapshot, now, decide, Result
 from adapters import providers
 
-import json
-from pathlib import Path
+from inventory import load_inventory
 
-inventory = {
-    (a["route"], a["id"]): a for a in json.loads(Path("inventory.json").read_text())
-}
+import logging
+
+inventory = load_inventory()
+CACHE_TTL = 30
+logger = logging.getLogger("uvicorn.error")
+
+
+def minute_bucket():
+    return int(time.monotonic() / 60)
+
+
+def reason_code(result):
+    if result.status != "UNKNOWN":
+        return result.status.lower()
+    if result.evidence.error:
+        return (
+            "unmapped"
+            if result.evidence.error.startswith("Panel sin")
+            else "source_unavailable"
+        )
+    if not result.access:
+        return "no_access"
+    if not result.fresh:
+        return "stale_or_missing"
+    if not result.evidence.complete or result.evidence.incidents:
+        return "partial_or_incident"
+    if result.reason.startswith("Falta"):
+        return "unverified_policy"
+    return "ambiguous_signal"
+
+
 app = FastAPI(title="¿Paso VAO 0?")
 routes = {
     "A6-IN": "DGT",
@@ -27,7 +54,7 @@ hits = {}
 async def load(key):
     async with locks[key]:
         start = time.monotonic()
-        if key in cache and start - cache[key][0] < 60:
+        if key in cache and start - cache[key][0] < CACHE_TTL:
             return cache[key][1]
         try:
             snap = await asyncio.wait_for(
@@ -70,7 +97,7 @@ async def status(
     corridor: str, request: Request, response: Response, access: str | None = None
 ) -> Result:
     response.headers["Cache-Control"] = "no-store"
-    minute = int(time.monotonic() / 60)
+    minute = minute_bucket()
     ip = request.client.host
     if minute not in hits:
         hits.clear()
@@ -84,7 +111,7 @@ async def status(
     ):
         raise HTTPException(422, "Ruta o acceso sin inventariar")
     entry = inventory.get((corridor, access), {})
-    return decide(
+    result = decide(
         corridor,
         access,
         routes[corridor],
@@ -93,6 +120,12 @@ async def status(
         trusted=entry.get("validated") is True,
         policy=entry.get("revision"),
     )
+
+    code = reason_code(result)
+    response.headers["X-VAO-Reason"] = code
+    if result.status == "UNKNOWN":
+        logger.info("vao unknown corridor=%s cause=%s", corridor, code)
+    return result
 
 
 if os.path.isdir("dist"):

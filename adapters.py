@@ -1,6 +1,6 @@
 """Extractor exploratorio. Ningún registro bruto puede otorgar permiso."""
 
-import json, asyncio
+import json, asyncio, re
 from defusedxml.ElementTree import fromstring
 from typing import Protocol
 from rules import Snapshot, now
@@ -17,8 +17,26 @@ def inspect_feed(data: bytes):
     root = fromstring(data, forbid_dtd=True)
     for e in root.iter():
         e.tag = e.tag.split("}")[-1]
-    if not root.get("modelBaseVersion", "").startswith(("2.3", "3")):
-        raise ValueError("Versión")
+    version = root.get("modelBaseVersion", "")
+    if version == "2.3" and root.tag == "d2LogicalModel":
+        kinds = {"vms", "situationRecord", "vmsUnitRecord"}
+    elif re.fullmatch(r"3(?:\.[0-9]+)?", version) and root.tag in {
+        "payload",
+        "payloadPublication",
+        "d2LogicalModel",
+        "messageContainer",
+    }:
+        kinds = {"vmsStatus", "situationRecord", "vmsUnitRecord"}
+    else:
+        raise ValueError("Perfil desconocido")
+    boundaries = kinds | {"vms", "vmsStatus"}
+
+    def owned(node):
+        for child in node:
+            if child.tag not in boundaries:
+                yield child
+                yield from owned(child)
+
     fields = {
         "lines": ["vmsTextLine", "textLine"],
         "icons": ["pictogramCode", "pictogramType"],
@@ -32,11 +50,16 @@ def inspect_feed(data: bytes):
     }
     for_record = []
     for e in root.iter():
-        if e.tag not in ("vmsStatus", "vms", "situationRecord", "vmsUnitRecord"):
+        if e.tag not in kinds:
             continue
         record = {"kind": e.tag, "id": e.get("id"), "index": e.get("vmsIndex")}
+        nodes = list(owned(e))
         for k, names in fields.items():
-            record[k] = ["".join(x.itertext()) for x in e.iter() if x.tag in names]
+            record[k] = [
+                "".join(x.itertext())
+                for x in nodes
+                if x.tag in names and not any(y.tag in boundaries for y in x.iter())
+            ]
         for_record.append(record)
     return for_record
 
