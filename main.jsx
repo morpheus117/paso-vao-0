@@ -1,7 +1,7 @@
 import { nearby } from "./gps.mjs";
 import inventory from "./inventory.json";
 import samples from "./samples.json";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 const routes = {
@@ -12,71 +12,66 @@ const routes = {
   "C58-IN": "C-58 · Barcelona",
   "C58-OUT": "C-58 · Ripollet",
 };
+import { useStatus } from "./useStatus.js";
 const states = {
-  UNKNOWN: "? Sin verificar",
-  SOLO: "✓ 0 con un ocupante",
-  TWO: "2+ Solo dos o más",
-  CLOSED: "× Acceso cerrado",
-  REVERSE: "↶ Sentido contrario",
+  UNKNOWN: [
+    "?",
+    "Sin verificar",
+    "No hay confirmación de acceso.",
+    "bg-slate-800 text-white border-slate-500",
+  ],
+  SOLO: [
+    "✓",
+    "Abierto para 0",
+    "Permitido con un ocupante.",
+    "bg-emerald-200 text-emerald-950 border-emerald-400",
+  ],
+  TWO: [
+    "2+",
+    "Solo 2 o más",
+    "No entres con un solo ocupante.",
+    "bg-amber-200 text-amber-950 border-amber-400",
+  ],
+  CLOSED: [
+    "×",
+    "Cerrado",
+    "No entres al carril.",
+    "bg-red-800 text-white border-red-400",
+  ],
+  REVERSE: [
+    "↶",
+    "Sentido contrario",
+    "No entres en esta dirección.",
+    "bg-red-800 text-white border-red-400",
+  ],
 };
+function Signal({ status }) {
+  const [icon, title, detail, color] = states[status] ?? states.UNKNOWN;
+  return (
+    <div className={"rounded-3xl p-5 sm:p-7 border-2 " + color}>
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className="rounded-full border-2 border-current w-14 h-14 grid place-items-center text-3xl font-bold shrink-0"
+        >
+          {icon}
+        </span>
+        <h2 className="font-bold text-3xl sm:text-4xl tracking-tight">
+          {title}
+        </h2>
+      </div>
+      <p className="mt-4 text-lg font-medium">{detail}</p>
+    </div>
+  );
+}
 const showcase = import.meta.env.MODE === "pages";
 function App() {
   const [access, A] = useState("");
   const [route, R] = useState("A6-IN"),
-    [data, D] = useState(null),
     [tick, T] = useState(0),
-    [error, E] = useState(""),
     [gps, G] = useState(""),
     [demo, M] = useState("");
-  const [, render] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    function clear() {
-      D(null);
-      alive = false;
-      E("Consulta interrumpida. Actualiza en parado.");
-    }
-    const start = performance.now();
-    if (showcase) {
-      E(
-        "Demostración sin conexión a la API. Explora las muestras al final de la página.",
-      );
-      return;
-    }
-    if (!navigator.onLine) clear();
-    else
-      fetch(
-        "/api/vao-status?corridor=" +
-          route +
-          (access ? "&access=" + encodeURIComponent(access) : ""),
-        {
-          cache: "no-store",
-          signal: AbortSignal.timeout(6000),
-        },
-      )
-        .then(async (r) => {
-          if (!r.ok) throw Error();
-          const x = await r.json();
-          if (alive && x.corridor === route) D({ ...x, start });
-        })
-        .catch(() => {
-          if (alive) {
-            D(null);
-            E("Sin respuesta del servidor");
-          }
-        });
-    const id = setInterval(() => render((x) => x + 1), 500);
-    window.addEventListener("offline", clear);
-    window.addEventListener("pagehide", clear);
-    document.addEventListener("visibilitychange", clear);
-    return () => {
-      alive = false;
-      clearInterval(id);
-      window.removeEventListener("offline", clear);
-      window.removeEventListener("pagehide", clear);
-      document.removeEventListener("visibilitychange", clear);
-    };
-  }, [route, tick, access]);
+  const { data, error } = useStatus(route, access, tick, showcase);
   const ev = data?.evidence;
   const age =
     data?.ageSeconds == null
@@ -88,11 +83,13 @@ function App() {
     age >= 0 &&
     age !== null &&
     age < 60 &&
-    ev.complete &&
+    (ev.complete || ["CLOSED", "REVERSE"].includes(data.status)) &&
     !ev.error &&
     ev.panels.length &&
     ev.panels.every(
       (p) =>
+        p.corridor === route &&
+        p.access === access &&
         Date.now() - Date.parse(p.observed) < 60000 &&
         Date.now() >= Date.parse(p.observed),
     );
@@ -100,24 +97,26 @@ function App() {
   const entries = inventory.filter((a) => a.route === route);
   const status =
     valid &&
+    Object.hasOwn(states, data.status) &&
     access === data.access &&
-    inventory.some((a) => a.route === route && a.id === data.access)
+    inventory.some(
+      (a) => a.route === route && a.validated === true && a.id === data.access,
+    )
       ? data.status
       : "UNKNOWN";
   const gpsRequest = React.useRef(0);
   function reset() {
     gpsRequest.current++;
     G("");
-    D(null);
-    E("");
+
     T((x) => x + 1);
   }
   return (
-    <main className="max-w-xl mx-auto p-5 space-y-5">
+    <main className="max-w-2xl mx-auto p-4 sm:p-7 space-y-4">
       <header className="flex items-center gap-3">
         <img src="./icon.svg" width="48" alt="" />
         <h1 className="text-2xl font-bold">¿Paso VAO 0?</h1>
-        <span className="ml-auto text-teal-200 text-sm">ES · Turismo</span>
+        <span className="ml-auto text-teal-200 text-sm">BUS-VAO</span>
       </header>
       {showcase && (
         <p className="p-3 bg-amber-200 text-slate-950 font-bold rounded-xl">
@@ -137,6 +136,7 @@ function App() {
               A("");
               R(e.target.value);
               reset();
+              M("");
             }}
           >
             {Object.entries(routes).map(([k, v]) => (
@@ -154,6 +154,7 @@ function App() {
             onChange={(e) => {
               A(e.target.value);
               reset();
+              M("");
             }}
           >
             <option value="">
@@ -167,20 +168,11 @@ function App() {
           </select>
         </label>
       </section>
-      <section
-        className="rounded-3xl bg-slate-800 border border-slate-600 p-6 space-y-3"
-        aria-live="polite"
-      >
+      <section className="space-y-3" aria-live="polite">
         <p className="uppercase tracking-widest text-xs text-teal-200">
           Etiqueta 0 · 1 ocupante
         </p>
-        <h2 className="font-bold text-3xl">{states[status]}</h2>
-        {status === "UNKNOWN" && (
-          <p>
-            No entres solo basándote en esta consulta. Tampoco se confirma la
-            apertura para 2+.
-          </p>
-        )}
+        <Signal status={status} />
         <p className="text-slate-300 text-sm">
           {error || data?.reason || "Consultando…"}
         </p>
@@ -192,9 +184,10 @@ function App() {
           ↻ Actualizar consulta
         </button>
         <p className="text-sm">
-          Edad de señal ·{" "}
-          {age === null ? "Sin observación" : Math.floor(age) + " s"} · Caché 60
-          s
+          {!showcase && "Automático cada minuto · "}
+          {age === null
+            ? "Sin observación"
+            : "Edad al recibir · " + Math.floor(data.ageSeconds) + " s"}
         </p>
       </section>
       <details open>
@@ -255,6 +248,7 @@ function App() {
             onClick={() => {
               A(gps.id);
               reset();
+              M("");
             }}
           >
             Confirmar acceso aproximado · {gps.label}
@@ -267,10 +261,12 @@ function App() {
         <summary>Laboratorio · datos ficticios</summary>
         <label>
           Ejemplo sintético sin validez vial
-          <select onChange={(e) => M(e.target.value)}>
+          <select value={demo} onChange={(e) => M(e.target.value)}>
             <option value="">Elegir muestra</option>
             {Object.keys(states).map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>
+                {states[k][1]}
+              </option>
             ))}
           </select>
         </label>
@@ -283,7 +279,7 @@ function App() {
             }
           >
             DEMO · VÍA FICTICIA · NO USAR PARA CIRCULAR
-            <p>{states[samples[demo].status]}</p>
+            <Signal status={samples[demo].status} />
             <p>{samples[demo].reason}</p>
             {samples[demo].evidence.panels.map((p) => (
               <p key={p.id}>
