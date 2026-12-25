@@ -15,7 +15,7 @@ class Panel(BaseModel, strict=True):
     observed: AwareDatetime
     text: str
     pk: str | None = None
-    operational: bool = True
+    operational: bool = False
     pictograms: list[str] = []
 
 

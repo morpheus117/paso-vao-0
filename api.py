@@ -40,6 +40,31 @@ async def load(key):
         return snap
 
 
+def scope(snapshot: Snapshot, corridor: str, access: str | None) -> Snapshot:
+    """Solo excluir observaciones inequívocamente inventariadas en otra entrada."""
+    if not access or snapshot.error:
+        return snapshot
+    chosen = []
+    for panel in snapshot.panels:
+        origin = inventory.get((corridor, panel.access), {})
+        if (
+            panel.corridor != corridor
+            or origin.get("validated") is not True
+            or panel.id not in origin.get("panels", [])
+        ):
+            return snapshot.model_copy(
+                update={
+                    "complete": False,
+                    "error": "Panel sin correspondencia verificada",
+                    "panels": [],
+                }
+            )
+        if panel.access == access:
+            chosen.append(panel)
+    # Las incidencias globales siguen bloqueando todas las entradas.
+    return snapshot.model_copy(update={"panels": chosen})
+
+
 @app.get("/api/vao-status")
 async def status(
     corridor: str, request: Request, response: Response, access: str | None = None
@@ -63,7 +88,7 @@ async def status(
         corridor,
         access,
         routes[corridor],
-        await load(corridor),
+        scope(await load(corridor), corridor, access),
         frozenset(entry.get("panels", [])),
         trusted=entry.get("validated") is True,
         policy=entry.get("revision"),

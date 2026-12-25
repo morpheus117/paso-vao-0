@@ -96,7 +96,7 @@ Cada entrada requiere además latitude y longitude numéricas WGS84 y coordinate
 
 ## Verificación de la revisión
 
-36 pruebas Python, 9 pruebas GPS Node, compilación Vite, recorrido móvil en Chromium, comprobación axe y recarga offline. Una advertencia de obsolescencia de Starlette al usar httpx en TestClient. No se verificaron descargas con recursos vivos ni la geolocalización física.
+38 pruebas Python, 9 pruebas GPS Node, compilación Vite, recorrido móvil en Chromium, comprobación axe y recarga offline. Una advertencia de obsolescencia de Starlette al usar httpx en TestClient. No se verificaron descargas con recursos vivos ni la geolocalización física.
 
 ## Uso y despliegue
 
@@ -116,7 +116,7 @@ Publica el puerto local mediante un proxy HTTPS del mismo origen. Desactiva cach
 
 ### Punto de integración
 
-Implementa Provider.fetch(corridor) de adapters.py y registra la instancia en providers para su autoridad. api.load centraliza timeout, caché y concurrencia. Devuelve rules.Snapshot con updated UTC y un Panel por señal con id, corridor, access, observed con zona, text literal y operational comprobado. Incluye incidencias, pictogramas y PK cuando se conozcan. Usa complete=True solo cuando se haya validado todo el conjunto. Si falta evidencia, devuelve complete=False con error saneado. Nunca pases textos de diagnóstico como paneles. Prueba el proveedor con un doble local antes de activar inventario y política. Si existen varias entradas, separa por acceso antes de decide conservando solo incidencias verificadas para el tramo y bloqueando asignaciones dudosas.
+Implementa Provider.fetch(corridor) de adapters.py y registra la instancia en providers para su autoridad. api.load centraliza timeout, caché y concurrencia. Devuelve rules.Snapshot con updated UTC y un Panel por señal con id, corridor, access, observed con zona, text literal y operational comprobado. Incluye incidencias, pictogramas y PK cuando se conozcan. Usa complete=True solo cuando se haya validado todo el conjunto. Si falta evidencia, devuelve complete=False con error saneado. Nunca pases textos de diagnóstico como paneles. Prueba el proveedor con un doble local antes de activar inventario y política. api.scope separa las entradas inventariadas antes de decide. Las incidencias globales y las asignaciones dudosas bloquean la autorización. El estado operativo de un panel se considera falso si se omite.
 
 ### Coordinación de agentes
 

@@ -34,6 +34,6 @@ jobs:
           docker build -t paso-vao:test .
           docker run -d --name vao -p 127.0.0.1:8123:8000 paso-vao:test
           trap 'docker logs vao; docker stop vao' EXIT
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8123/ | grep 'Paso VAO'
+          curl --retry 15 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8123/ | grep 'Paso VAO'
           curl -fsS 'http://127.0.0.1:8123/api/vao-status?corridor=A6-IN' | jq -e '.status == "UNKNOWN" and .fresh == false and .evidence.complete == false'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8123/.env)" = 404

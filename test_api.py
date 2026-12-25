@@ -13,7 +13,9 @@ two = "SOLO VAO 2+ OCUPANTES"
 
 def example(a=yes, b=yes, **changes):
     p = [
-        Panel(id=i, access="D", corridor="TEST", text=t, observed=now())
+        Panel(
+            id=i, access="D", corridor="TEST", text=t, observed=now(), operational=True
+        )
         for i, t in zip("XY", [a, b])
     ]
     for k, v in changes.items():
@@ -114,3 +116,49 @@ def test_flight(monkeypatch):
 
 if __name__ == "__main__":
     print(example().model_dump_json(indent=2))
+
+
+def test_missing_operational():
+    panel = Panel(id="A", corridor="TEST", access="X", observed=now(), text=yes)
+    assert not panel.operational
+
+
+def test_two_accesses(monkeypatch):
+    # Proveedor en memoria. Nunca habilita rutas demo en el servidor desplegado.
+    import rules
+    from datetime import date
+
+    monkeypatch.setitem(rules.POLICIES, "DGT", ("TEST", date.min, date.max))
+    for k in ("X", "Y"):
+        monkeypatch.setitem(
+            api.inventory,
+            ("A6-IN", k),
+            dict(panels=[k], revision="TEST", validated=True),
+        )
+    ps = [
+        Panel(
+            id=k, access=k, corridor="A6-IN", text=t, observed=now(), operational=True
+        )
+        for k, t in zip("XY", [yes, "CERRADO"])
+    ]
+    snapshot = Snapshot(updated=now(), panels=ps, complete=True)
+
+    async def fake(key):
+        return snapshot
+
+    monkeypatch.setattr(api, "load", fake)
+    with TestClient(api.app) as c:
+
+        def read(k):
+            return c.get(
+                "/api/vao-status", params={"corridor": "A6-IN", "access": k}
+            ).json()
+
+        assert read("X")["status"] == "SOLO"
+        assert read("Y")["status"] == "CLOSED"
+        snapshot.incidents.append("TEST")
+        assert read("X")["status"] == "UNKNOWN"
+        snapshot.incidents.clear()
+        ps[1].access = "X"
+        snapshot.panels[1].access = "X"
+        assert read("X")["status"] == "UNKNOWN"
