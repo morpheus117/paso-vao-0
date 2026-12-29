@@ -99,6 +99,12 @@ def decide(
             evidence=snapshot,
         )
 
+    # Solo el diagnóstico del proveedor configurado puede declarar un 503.
+    if source == "DGT" and snapshot.error and "HTTP 503" in snapshot.error:
+        return result(
+            "Un recurso de la DGT no está disponible temporalmente (HTTP 503). "
+            "No se puede confirmar el acceso."
+        )
     if (
         not policy_valid(source, policy)
         or snapshot.error

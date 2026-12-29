@@ -95,3 +95,34 @@ def test_hide_error():
 def test_disabled(monkeypatch):
     monkeypatch.delenv("NAP_STATUS_URL")
     assert "sin configurar" in run(lambda r: pytest.fail("Unexpected request"))
+
+
+def test_503_then_recovery(monkeypatch):
+    """El NAP reaparece, pero el XML aún no está validado para el acceso."""
+    from fastapi.testclient import TestClient
+    import api
+
+    replies = iter(
+        [
+            httpx.Response(503, text="dato privado"),
+            httpx.Response(200, content=Path("fixtures/demo3.xml").read_bytes()),
+        ]
+    )
+    provider = DGT(httpx.MockTransport(lambda request: next(replies)))
+    monkeypatch.setitem(api.providers, "DGT", provider)
+    monkeypatch.setattr(api, "cache", {})
+    url = "/api/vao-status?corridor=A6-IN"
+    with TestClient(api.app) as client:
+        down = client.get(url)
+        assert down.status_code == 200
+        assert down.json()["status"] == "UNKNOWN"
+        assert "dato privado" not in down.text
+        assert "503" in down.json()["reason"], down.json()
+        assert client.get(url).json() == down.json()
+        start, snapshot = api.cache["A6-IN"]
+        api.cache["A6-IN"] = (start - api.CACHE_TTL - 1, snapshot)
+        recovered = client.get(url)
+        assert recovered.json()["status"] == "UNKNOWN"
+        assert "503" not in recovered.json()["reason"]
+        assert "2 candidatos" in recovered.json()["evidence"]["error"]
+        assert not recovered.json()["fresh"]
